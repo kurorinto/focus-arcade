@@ -38,10 +38,24 @@ function press(input){
   if(state==='done')reset();
   prepare();
 }
+let pendingTap;
 $('pad').addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0)return;
+  // Only wait for release on the resting screen, so a swipe can scroll.
+  pendingTap=null;
+  if(e.pointerType==='touch'&&!['wait','go'].includes(state)){
+    pendingTap={id:e.pointerId,x:e.clientX,y:e.clientY};
+    return;
+  }
   e.preventDefault();press(e.pointerType||'mouse');
 });
+$('pad').addEventListener('pointerup',e=>{
+  if(pendingTap?.id!==e.pointerId)return;
+  const {x,y}=pendingTap;
+  pendingTap=null;
+  if(Math.hypot(e.clientX-x,e.clientY-y)<14)press('touch');
+});
+$('pad').addEventListener('pointercancel',()=>{pendingTap=null});
 document.addEventListener('keydown',e=>{
   if(e.code==='Space'||(e.code==='Enter'&&e.target===$('pad'))){
     e.preventDefault();if(!e.repeat)press('keyboard');

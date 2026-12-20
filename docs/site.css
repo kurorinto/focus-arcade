@@ -74,3 +74,35 @@ h1,h2{font-size:20px}.heading{margin-bottom:13px;gap:6px}.lobby{margin:22px 0}
 td,th{font-size:12px;padding:9px 7px}.caption{gap:8px}footer{font-size:12px}
 }
 @media(max-width:420px){nav svg{display:none}nav{gap:9px}.count{font-size:11px}.ranges button{padding:4px 7px}}
+
+@media(pointer:coarse){
+ nav>*,.close,.pages button{min-height:42px}button,a{touch-action:manipulation}
+ .ranges button,#metric button{min-height:36px}.filters select{min-height:43px}
+ #hint{max-width:98%;font-size:13px}
+}
+@media(max-width:750px){
+ .wrap{width:calc(100% - 24px)}
+ .game p{max-width:61%;text-wrap:pretty}
+ .tablePanel #head{display:none}
+ .tablePanel table,.tablePanel tbody{display:block}
+ .tablePanel tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:13px 0;border-top:1px solid var(--border)}
+ .tablePanel td{border:0;white-space:normal;padding:0;font-size:13px}
+ .tablePanel .date{color:var(--muted);font-size:12px}
+ .tablePanel .score{grid-column:2;grid-row:1;font-size:16px}
+ .tablePanel .errors{grid-column:2;grid-row:2;text-align:right;color:var(--muted);font-size:12px}
+ .errors:before{content:"误点 "}.errors:after{content:" 次"}
+ .tablePanel .mode{grid-row:2;grid-column:1}
+ .tablePanel .info, .tablePanel td[colspan]{grid-column:1/-1;color:var(--muted);font-size:12px}
+ .tablePanel tr:last-child{padding-bottom:0}
+ .tablePanel .heading{margin-bottom:10px}
+ .stat b{font-size:clamp(18px,5.2vw,22px)}
+ .actions button{padding:8px 5px}
+ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){
+ .ranges button{padding:4px 5px}
+ .panel{padding:14px 10px}
+ .brand{font-size:16px;gap:5px}.brand img{width:26px}
+ .game{padding:16px}
+ .game p{max-width:58%}
+}

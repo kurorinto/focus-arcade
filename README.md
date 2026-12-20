@@ -18,3 +18,9 @@
 新增游戏时，在 `docs/游戏ID/` 放置入口页和逻辑，在 `docs/游戏ID.svg` 放置封面，在 `docs/arcade.js` 的 games 中登记游戏和模式的显示、分组、校验规则。页面引入共享脚本，完成一局后调用 `Arcade.add(游戏ID, 记录)`，字段包括 date（Unix 毫秒时间戳）、ms（正整数毫秒）、errors（非负整数）及游戏专属字段。当前图表适用于时间越短越好的计时类游戏，其他指标需扩展比较规则和详情列。
 
 舒尔特玩法参考 [ToolOnline](https://toolonline.net/shult-grid)，界面与代码独立实现。成绩用于个人练习与复盘。
+
+## 手机使用与测试
+
+手机竖屏可在设置下方直接开始，横屏可在方格旁操作。点「专注全屏」进入专注模式，点右上角退出。浏览器如果不提供系统全屏，页面会保留地址栏。成长图表支持轻点或滑动查看单局数据，点图表外部关闭提示。
+
+可选的触屏回归测试使用独立浏览器上下文。在已安装 Chrome 的开发环境中运行 `npm install --no-save --no-package-lock playwright-core` 和 `npx playwright-core install webkit`，再启动上面的本地服务器，运行 `node --test tests/mobile.cjs`。可以通过环境变量 `APP_URL` 指向以斜杠结尾的站点地址。

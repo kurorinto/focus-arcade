@@ -83,7 +83,7 @@ function draw(){
     const label=metric==='errors'?Number(v.toFixed(2)):game().unit==='秒'?Number((v/1000).toFixed(hi-lo<500?3:2)):Number(v.toFixed(1));
     svg+='<path stroke="#ebebe7" stroke-dasharray="4 4" d="M'+left+' '+yy+'H'+right+'"/><text text-anchor="end" x="'+(left-10)+'" y="'+(yy+4)+'">'+label+'</text>';
   }
-  const labels=Math.min(n,Math.max(2,Math.floor(w/103)));
+  const labels=Math.min(n,Math.max(2,Math.floor(w/(w<500?135:110))));
   for(let j=0;j<labels;j++){
     const i=labels===1?0:Math.round(j*(n-1)/(labels-1));
     svg+='<text x="'+x(i)+'" y="'+(h-5)+'" text-anchor="'+(labels>1&&j===labels-1?'end':'middle')+'">'+when(timeline[i].date).slice(0,5)+' · #'+(i+1)+'</text>';
@@ -108,14 +108,22 @@ function draw(){
     hint.hidden=false;
     hint.style.left=Math.max(0,x(i)+hint.offsetWidth+16<w?x(i)+12:x(i)-hint.offsetWidth-12)+'px';hint.style.top='8px';
   };
-  el.onpointerleave=()=>{$('hint').hidden=true;$('cursor')?.setAttribute('visibility','hidden')};
+  el.onpointerleave=e=>{if(e.pointerType==='mouse')hideHint()};
+  el.onpointercancel=hideHint;
 }
+function hideHint(){
+  $('hint').hidden=true;
+  $('cursor')?.setAttribute('visibility','hidden');
+}
+document.addEventListener('pointerdown',e=>{
+  if(!$('graph').contains(e.target))hideHint();
+});
 function table(){
   const g=game(),begin=page*pageSize;
   $('head').innerHTML='<tr><th>时间</th><th>模式</th><th>训练详情</th><th>误点</th><th>'+g.label+'</th></tr>';
   $('rows').innerHTML=rows.slice(begin,begin+pageSize).map(r=>{
     const info=r.game==='schulte'?(r.calibrated?'':'约 ')+r.cm.toFixed(1)+' cm':r.trials.join(' / ')+' ms';
-    return '<tr><td>'+when(r.date,true)+'</td><td>'+g.describe(r)+'</td><td>'+info+'</td><td>'+r.errors+'</td><td><b>'+g.score(r.ms)+' '+g.unit+'</b></td></tr>';
+    return '<tr><td class="date">'+when(r.date,true)+'</td><td class="mode">'+g.describe(r)+'</td><td class="info">'+info+'</td><td class="errors">'+r.errors+'</td><td class="score"><b>'+g.score(r.ms)+' '+g.unit+'</b></td></tr>';
   }).join('')||'<tr><td colspan="5">暂无记录</td></tr>';
   $('pages').hidden=rows.length<=pageSize;
   $('page').textContent=(page+1)+' / '+Math.ceil(rows.length/pageSize);

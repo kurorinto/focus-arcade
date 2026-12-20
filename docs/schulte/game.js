@@ -88,8 +88,14 @@ function tick(ok){
 const density=()=>cfg.pxPerCm?cfg.pxPerCm*cfg.dpr/devicePixelRatio:96/2.54;
 function fillRange(el){el.style.setProperty('--pct',100*(+el.value- +el.min)/(+el.max- +el.min)+'%')}
 function sizeLayout(){
- const mobile=innerWidth<=900,compact=innerHeight<=805;
- const available=focus?Math.min(innerWidth-26,innerHeight-144):mobile?Math.min(innerWidth-56,Math.max(252,innerHeight-268)):Math.min(innerWidth-514,Math.max(300,innerHeight-(compact?218:264)));
+ const wide=matchMedia('(orientation:landscape) and (min-width:500px) and (max-height:540px)').matches;
+ const mobile=innerWidth<=900||wide,compact=innerHeight<=805;
+ // Keep the middle of a short landscape display free for the board.
+ const available=wide
+  ? Math.min(innerWidth-(focus?278:265),innerHeight-(focus?28:96))
+  : focus?Math.min(innerWidth-26,innerHeight-144)
+  : mobile?Math.min(innerWidth-48,Math.max(225,innerHeight-234))
+  : Math.min(innerWidth-514,Math.max(300,innerHeight-(compact?218:264)));
  const limit=Math.max(1,Math.floor(available/density()*10)/10);
  const slider=$('scale');
  slider.max=limit;slider.min=Math.min(limit,Math.max(5,Math.ceil(235/density()*10)/10));slider.value=focus?focusCm:cfg.cm;
@@ -110,7 +116,7 @@ function resizeBoard(v){
 // Keep the slider under the pointer while the left panel grows.
 let dragWidth=0;
 const main=document.querySelector('main');
-$('scale').addEventListener('pointerdown',()=>{if(innerWidth>900)dragWidth=main.offsetWidth});
+$('scale').addEventListener('pointerdown',()=>{if(innerWidth>900&&innerHeight>540)dragWidth=main.offsetWidth});
 $('scale').addEventListener('input',()=>{
  if(!dragWidth)return;
  requestAnimationFrame(()=>{
@@ -134,10 +140,11 @@ function applyScale(px){cfg.pxPerCm=px;cfg.dpr=devicePixelRatio;persist();$('cal
 $('saveScale').onclick=()=>applyScale(+ruler.value/5);$('estimate').onclick=()=>applyScale(0);
 window.addEventListener('resize',sizeLayout);
 function setFocus(on){
- if(on&&!focus)focusCm=shownCm;
+ if(on&&!focus)focusCm=matchMedia('(pointer: coarse)').matches?cfg.cm:shownCm;
  focus=on;document.body.classList.toggle('focus',on);
  $('expand').innerHTML=icon(on?'shrink':'expand')+(on?'退出全屏':'专注全屏');
  sizeLayout();
+ if(on)window.scrollTo(0,0);
 }
 async function exitFocus(){
  setFocus(false);
@@ -231,6 +238,7 @@ function reset(){
 function start(){
  cancelAnimationFrame(timerId);if($('result').open)$('result').close();
  if(focus)document.activeElement.blur();
+ else if(innerWidth<=900||innerHeight<=540)$('arena').scrollIntoView({block:'center',behavior:'instant'});
  pos=errors=0;finished=false;playing=true;randomBoard();controls();started=performance.now();updateTime();
 }
 for(const id of ['start','mobileStart','focusStart','again'])$(id).onclick=start;
@@ -250,7 +258,12 @@ function selectCell(group){
 }
 board.addEventListener('pointerdown',e=>{
  if(e.button!==0||!e.isPrimary)return;
+ // A swipe on the preview should scroll to the settings. Live taps stay immediate.
+ if(!playing&&e.pointerType==='touch')return;
  e.preventDefault();selectCell(e.target.closest('g'));
+});
+board.addEventListener('click',e=>{
+ if(!playing&&!finished&&e.target.closest('g'))start();
 });
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
