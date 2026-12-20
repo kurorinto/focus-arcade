@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>舒尔特方格 · 视觉搜索训练</title>
-<link rel="icon" href="../logo.svg"><link rel="stylesheet" href="game.css?v=3">
+<link rel="icon" href="../logo.svg"><link rel="stylesheet" href="game.css?v=4">
 </head>
 <body>
 <header>
@@ -26,7 +26,7 @@
 <div id="focusControls"><button class="square" id="minus" title="缩小" aria-label="缩小" data-icon="minus"></button><span id="focusSize"></span><button class="square" id="plus" title="放大" aria-label="放大" data-icon="plus"></button><button id="focusStart" class="primary"></button></div>
 </section>
 <section id="settings" class="card" aria-label="训练设置">
-<div class="row"><h2>训练设置</h2><button class="link" id="help" data-icon="help">训练指南</button></div>
+<div class="row"><h2>训练设置</h2><div class="settingTools"><button class="link" id="soundOptions" data-icon="sound">音效设置</button><button class="link" id="help" data-icon="help">训练指南</button></div></div>
 <div><h3>方格数量</h3><div id="n" class="options" role="group" aria-label="方格数量"></div></div>
 <div><h3>方格样式</h3><div id="shape" class="options" role="group" aria-label="方格样式"></div></div>
 <div><h3>查找方式</h3><div id="order" class="options" role="group" aria-label="查找方式"></div></div>
@@ -38,6 +38,12 @@
 </section>
 </main>
 <div id="notice" hidden></div>
+<dialog id="soundPanel" aria-labelledby="soundTitle">
+<div class="row"><h2 id="soundTitle">音效设置</h2><button class="square" aria-label="关闭" data-close data-icon="x"></button></div>
+<div id="soundsList"></div>
+<p class="soundNote">可导入 MP3、WAV 等短提示音。文件仅保存在此浏览器，不会上传。试听不会改变训练时的静音设置。</p>
+<p role="status" id="soundStatus"></p>
+</dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
 <div class="row"><h2 id="guideTitle">训练指南</h2><button class="square" aria-label="关闭" data-close data-icon="x"></button></div>
 <h3>先试试 5×5、顺序、单色</h3>
@@ -66,6 +72,6 @@
 <div id="data"></div><p id="footnote" class="mini"></p>
 <p id="original" class="mini" hidden>查看全站排名请前往 <a target="_blank" rel="noopener noreferrer" href="https://toolonline.net/shult-grid">ToolOnline 原站 ↗</a>，本地成绩不会上传。</p>
 </dialog>
-<script src="../arcade.js"></script><script src="game.js?v=3"></script>
+<script src="../arcade.js"></script><script src="sound.js?v=4"></script><script src="game.js?v=4"></script>
 </body>
 </html>

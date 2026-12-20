@@ -186,3 +186,18 @@ body:not(.playing):not(.focus) #board{touch-action:pan-y pinch-zoom}
 .playing #ready{display:none}
 body:not(.playing) #board{pointer-events:none;opacity:.55}
 body:not(.playing) #board path{stroke:var(--edge)}
+.settingTools{display:flex;align-items:center;gap:14px}
+.soundRow{display:flex;align-items:center;gap:9px;padding:15px 0;border-bottom:1px solid var(--line)}
+.soundRow>div{flex:1;min-width:0}
+.soundRow small{display:block;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.soundRow .outlined{padding:0 13px;font-size:13px}
+.soundRow .preview{color:var(--strong);border-color:var(--on);background:var(--light)}
+#soundStatus{color:var(--strong);font-size:13px;margin-top:10px}
+#soundStatus:empty{display:none}
+#soundPanel .soundNote{font-size:13px;margin-top:14px}
+@media(max-width:410px){
+ .settingTools{gap:9px}
+ .settingTools button{font-size:12px;gap:3px}
+ .soundRow{gap:6px}
+ .soundRow .outlined{padding:0 9px}
+}

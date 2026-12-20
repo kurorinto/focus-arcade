@@ -40,9 +40,21 @@ for(const engine of [chromium,webkit]){
     await tap('#readyStart');await within('#board');
     const numbers=await p.locator('#board text').allTextContents();
     assert.equal(numbers.length,16);
+    // Monitor only generated feedback in this fresh browser context.
+    const hasSound=await p.evaluate(()=>{
+     if(!window.AudioBufferSourceNode)return false;
+     window.clickSounds=[];
+     const proto=AudioBufferSourceNode.prototype,play=proto.start;
+     proto.start=function(...args){
+      window.clickSounds.push(this.buffer.duration);
+      return play.apply(this,args);
+     };
+     return true;
+    });
     const tapNumber=async i=>{
      const r=await box('#board g[aria-label="'+i+'"] text');await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);
     };
+    await tapNumber(3);
     await tapNumber(1);
     assert.deepEqual(await p.locator('#board text').allTextContents(),numbers);
     await tap('#expand');await wait(300);
@@ -51,6 +63,10 @@ for(const engine of [chromium,webkit]){
     await tap('#expand');await wait(320);await size(375,667);await within('#board');
     for(let i=3;i<=16;i++)await tapNumber(i);
     await p.waitForSelector('#result[open]',{timeout:2500});
+    if(hasSound){
+     const durations=await p.evaluate(()=>window.clickSounds.map(d=>Math.round(1000*d)));
+     assert.deepEqual(durations,[650,...Array(15).fill(320),560]);
+    }
     await go('reaction/');await tap('#pad');await tap('#pad');const state=()=>p.locator('#pad').getAttribute('data-state');
     assert.equal(await state(),'early');
     for(let i=0;i<5;i++){
@@ -58,6 +74,6 @@ for(const engine of [chromium,webkit]){
     }
     await go();assert.equal(await p.evaluate(()=>Arcade.all().length),2);await tap('#plot');await wait(200);assert(await p.locator('#hint').isVisible());
     await tap('.caption');assert(!await p.locator('#hint').isVisible());await tap('#metric button:nth-child(2)');await p.selectOption('#game','schulte');
-    assert.equal(await p.locator('#rows .errors').innerText(),'0');assert(await p.locator('.overflow').evaluate(el=>el.scrollWidth===el.clientWidth));assert.deepEqual(errors,[]);
+    assert.equal(await p.locator('#rows .errors').innerText(),'1');assert(await p.locator('.overflow').evaluate(el=>el.scrollWidth===el.clientWidth));assert.deepEqual(errors,[]);
   });
 }

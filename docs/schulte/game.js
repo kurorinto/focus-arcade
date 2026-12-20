@@ -71,40 +71,11 @@ function appearance(){
  showToggle('sound',cfg.sound?'sound':'muted',cfg.sound?'关闭音效':'开启音效');
 }
 $('theme').onclick=()=>{cfg.dark=!cfg.dark;appearance();paint();persist()};
-$('sound').onclick=()=>{cfg.sound=!cfg.sound;appearance();persist();if(cfg.sound)tick(true)};
+$('sound').onclick=()=>{cfg.sound=!cfg.sound;appearance();persist();if(cfg.sound)tick(true);else GridSound.stop()};
 $('help').onclick=()=>$('guide').showModal();
-let audio,output;
-function enableAudio(){
- if(!cfg.sound)return;
- try{
-  if(!audio||audio.state==='closed'){
-   const AudioEngine=window.AudioContext||window.webkitAudioContext;
-   audio=new AudioEngine({latencyHint:'interactive'});
-   output=audio.createGain();output.gain.value=.34;output.connect(audio.destination);
-  }
-  if(audio.state!=='running')audio.resume().catch(()=>{});
- }catch{audio=null}
-}
+function enableAudio(){if(cfg.sound)GridSound.enable()}
 function tick(ok,last=false){
- if(!cfg.sound)return;
- if(!audio||audio.state!=='running')enableAudio();
- if(!audio)return;
- const now=audio.currentTime;
- // A short, rounded UI chirp. Short envelopes keep rapid taps distinct.
- const length=ok ? (last ? .29 : .19) : .27;
- const tone=audio.createOscillator(),filter=audio.createBiquadFilter(),env=audio.createGain();
- tone.type='triangle';
- tone.frequency.setValueAtTime(ok?590:325,now);
- tone.frequency.setValueAtTime(ok?590:325,now+(ok?.028:.058));
- tone.frequency.exponentialRampToValueAtTime(ok?875:215,now+(ok?.067:.124));
- filter.type='lowpass';filter.frequency.value=ok?1760:1220;filter.Q.value=.45;
- env.gain.setValueAtTime(0,now);
- env.gain.linearRampToValueAtTime(.55,now+.005);
- env.gain.exponentialRampToValueAtTime(.21,now+(ok?.037:.076));
- env.gain.linearRampToValueAtTime(ok?.48:.4,now+(ok?.066:.125));
- env.gain.exponentialRampToValueAtTime(.0001,now+length);
- tone.connect(filter).connect(env).connect(output);
- tone.start(now);tone.stop(now+length+.005);
+ if(cfg.sound)GridSound.play(last?'finish':ok?'right':'error');
 }
 // The ruler converts physical length into CSS pixels for the current display.
 const density=()=>cfg.pxPerCm?cfg.pxPerCm*cfg.dpr/devicePixelRatio:96/2.54;
