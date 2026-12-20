@@ -32,11 +32,20 @@ for(const engine of [chromium,webkit]){
      }
     }
 
-    await size(375,667);await go('schulte/');await tap('#n button:first-child');await tap('#start');await within('#board');
+    await size(375,667);await go('schulte/');await tap('#n button:first-child');
+    const stage=await box('#stage');
+    await p.touchscreen.tap(stage.x+14,stage.y+14);
+    assert.equal(await p.locator('#board text').count(),0);
+    assert.equal(await p.locator('#time').innerText(),'00:00.000');
+    await tap('#readyStart');await within('#board');
+    const numbers=await p.locator('#board text').allTextContents();
+    assert.equal(numbers.length,16);
     const tapNumber=async i=>{
      const r=await box('#board g[aria-label="'+i+'"] text');await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);
     };
-    await tapNumber(1);await tap('#expand');await wait(300);
+    await tapNumber(1);
+    assert.deepEqual(await p.locator('#board text').allTextContents(),numbers);
+    await tap('#expand');await wait(300);
     assert(await p.locator('#expand').evaluate(el=>getComputedStyle(el).opacity==='1'));
     await size(667,375);await within('#board');await within('#expand');await tapNumber(2);
     await tap('#expand');await wait(320);await size(375,667);await within('#board');

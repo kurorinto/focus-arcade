@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>舒尔特方格 · 视觉搜索训练</title>
-<link rel="icon" href="../logo.svg"><link rel="stylesheet" href="game.css?v=2">
+<link rel="icon" href="../logo.svg"><link rel="stylesheet" href="game.css?v=3">
 </head>
 <body>
 <header>
@@ -17,7 +17,10 @@
 <section id="arena" class="card" aria-label="训练区">
 <div class="row" id="bar"><div class="counter" data-icon="clock"><div id="time">00:00<small>.000</small></div></div>
 <button id="expand" class="tool"></button></div>
+<div id="stage">
 <svg id="board" viewBox="0 0 1000 1000" role="group" aria-label="数字方格"></svg>
+<div id="ready"><button id="readyStart" aria-label="开始训练" title="开始训练" data-icon="play"></button></div>
+</div>
 <div id="rule"></div>
 <button id="mobileStart" class="primary"></button>
 <div id="focusControls"><button class="square" id="minus" title="缩小" aria-label="缩小" data-icon="minus"></button><span id="focusSize"></span><button class="square" id="plus" title="放大" aria-label="放大" data-icon="plus"></button><button id="focusStart" class="primary"></button></div>
@@ -38,7 +41,7 @@
 <dialog id="guide" aria-labelledby="guideTitle">
 <div class="row"><h2 id="guideTitle">训练指南</h2><button class="square" aria-label="关闭" data-close data-icon="x"></button></div>
 <h3>先试试 5×5、顺序、单色</h3>
-<p>点击「开始训练」后，数字会重新排列并开始计时。按要求逐个点击，点错会闪红，继续找当前数字即可。按空格键可开始或重新开始。</p>
+<p>点击方格中央的播放按钮或「开始训练」，数字出现时开始计时。按要求逐个点击，点错会闪红，继续找当前数字即可。按空格键可开始或重新开始。</p>
 <h3>坐多远，方格多大？</h3><p>手机上先用默认的自适应大小，数字太密时可以选 4×4 或 5×5。用直尺校准后再参考厘米数。</p>
 <p>用电脑时可以先坐在离屏幕约 <b>60 厘米</b> 的位置，方格中心略低于视线。整张方格先试 <b>12 厘米</b>，用直尺校准。这个尺寸是试用起点，尚无公认的最佳边长。</p>
 <p>让眼睛自然移动。需要转头找四角就缩小，眯眼或前倾才能看清就放大。用同样的距离、大小和输入设备比较成绩。</p>
@@ -63,6 +66,6 @@
 <div id="data"></div><p id="footnote" class="mini"></p>
 <p id="original" class="mini" hidden>查看全站排名请前往 <a target="_blank" rel="noopener noreferrer" href="https://toolonline.net/shult-grid">ToolOnline 原站 ↗</a>，本地成绩不会上传。</p>
 </dialog>
-<script src="../arcade.js"></script><script src="game.js?v=2"></script>
+<script src="../arcade.js"></script><script src="game.js?v=3"></script>
 </body>
 </html>
