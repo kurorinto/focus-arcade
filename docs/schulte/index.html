@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>舒尔特方格 · 视觉搜索训练</title>
+<link rel="icon" href="../logo.svg"><link rel="stylesheet" href="game.css">
+</head>
+<body>
+<header>
+<div class="brand"><a href="../" title="返回训练大厅" aria-label="返回训练大厅">‹</a><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#ed5927"/><g fill="white"><rect x="8" y="8" width="10" height="10" rx="2.5"/><circle cx="27" cy="13" r="5"/><rect x="8" y="22" width="10" height="10" rx="2.5"/><rect x="22" y="22" width="10" height="10" rx="2.5" opacity=".68"/></g></svg><h1>舒尔特方格</h1></div>
+<nav><a href="../?game=schulte#growth" class="growth">成长记录</a><button id="rank" aria-label="排行榜" title="排行榜" data-icon="cup"><span>排行榜</span></button>
+<button id="history" aria-label="历史记录" title="历史记录" data-icon="history"><span>历史记录</span></button>
+<i></i><button id="sound" class="square"></button><button id="theme" class="square"></button></nav>
+</header>
+<main>
+<section id="arena" class="card" aria-label="训练区">
+<div class="row" id="bar"><div class="counter" data-icon="clock"><div id="time">00:00<small>.000</small></div></div>
+<button id="expand" class="tool"></button></div>
+<svg id="board" viewBox="0 0 1000 1000" role="group" aria-label="数字方格"></svg>
+<div id="rule"></div>
+<button id="mobileStart" class="primary"></button>
+<div id="focusControls"><button class="square" id="minus" title="缩小" aria-label="缩小" data-icon="minus"></button><span id="focusSize"></span><button class="square" id="plus" title="放大" aria-label="放大" data-icon="plus"></button><button id="focusStart" class="primary"></button></div>
+</section>
+<section id="settings" class="card" aria-label="训练设置">
+<div class="row"><h2>训练设置</h2><button class="link" id="help" data-icon="help">训练指南</button></div>
+<div><h3>方格数量</h3><div id="n" class="options" role="group" aria-label="方格数量"></div></div>
+<div><h3>方格样式</h3><div id="shape" class="options" role="group" aria-label="方格样式"></div></div>
+<div><h3>查找方式</h3><div id="order" class="options" role="group" aria-label="查找方式"></div></div>
+<div><h3>数字颜色</h3><div id="color" class="options" role="group" aria-label="数字颜色"></div></div>
+<div class="size"><div class="row"><label for="scale" class="label">方格边长</label><output id="length"></output></div>
+<input type="range" id="scale" step="0.1" min="5" max="24">
+<div class="row mini"><span id="sizeNote">整张方格的宽度</span><button class="link" id="calibrate" data-icon="ruler">校准尺寸</button></div></div>
+<button class="primary" id="start"></button>
+</section>
+</main>
+<div id="notice" hidden></div>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="row"><h2 id="guideTitle">训练指南</h2><button class="square" aria-label="关闭" data-close data-icon="x"></button></div>
+<h3>先试试 5×5、顺序、单色</h3>
+<p>点击「开始训练」后，数字会重新排列并开始计时。按要求逐个点击，点错会闪红，继续找当前数字即可。按空格键可开始或重新开始。</p>
+<h3>坐多远，方格多大？</h3>
+<p>用电脑时可以先坐在离屏幕约 <b>60 厘米</b> 的位置，方格中心略低于视线。整张方格先试 <b>12 厘米</b>，用直尺校准。这个尺寸是试用起点，尚无公认的最佳边长。</p>
+<p>让眼睛自然移动。需要转头找四角就缩小，眯眼或前倾才能看清就放大。用同样的距离、大小和输入设备比较成绩。</p>
+<h3>全屏可以减少干扰</h3>
+<p>全屏保留原来的尺寸，开始后只显示方格。按 Esc 或移到右上角退出。每看屏幕 20 分钟，看看约 6 米外的物体 20 秒。眼睛不适时停下来休息。</p>
+<p style="margin-top:14px"><a target="_blank" rel="noopener noreferrer" href="https://www.aoa.org/healthy-eyes/eye-and-vision-conditions/computer-vision-syndrome">美国视光学会的屏幕使用建议 ↗</a></p>
+</dialog>
+<dialog id="cal" aria-labelledby="calTitle">
+<div class="row"><h2 id="calTitle">校准屏幕尺寸</h2><button class="square" aria-label="关闭" data-close data-icon="x"></button></div>
+<p>把直尺贴近屏幕，拖动滑块，让下方刻度两端正好相距 <b>5 厘米</b>。换显示器或调整缩放后请重新核对。</p>
+<div class="ruler" id="ruler"></div><div class="center mini">5 厘米</div>
+<div class="row"><button class="square" id="shorter" aria-label="缩短" data-icon="minus"></button><input type="range" step="0.5" min="70" max="350" id="rulerSize" aria-label="刻度宽度"><button class="square" id="longer" aria-label="加长" data-icon="plus"></button></div>
+<div class="actions"><button id="estimate" class="outlined">恢复估算</button><button class="primary" id="saveScale">保存校准</button></div>
+</dialog>
+<dialog id="result" aria-labelledby="resultTitle"><div class="row"><h2 id="resultTitle">训练完成</h2><button class="square" aria-label="关闭" data-close data-icon="x"></button></div>
+<div class="center"><div id="badge" data-icon="cup"></div><div id="score"></div><b id="achievement"></b><p id="mistakes"></p><p class="mini" id="details"></p><a class="growth" href="../?game=schulte#growth">查看成长记录 →</a></div>
+<div class="actions"><button class="outlined" id="back">返回设置</button><button class="primary" id="again" data-icon="repeat">再来一局</button></div></dialog>
+<dialog id="records" aria-labelledby="recordTitle">
+<div class="row"><h2 id="recordTitle"></h2><button class="square" aria-label="关闭" data-close data-icon="x"></button></div>
+<div class="row"><select id="filter" aria-label="筛选记录"></select>
+<div class="tabs" id="tabs"><button id="plot">折线图</button><button id="list">表格</button></div></div>
+<div id="data"></div><p id="footnote" class="mini"></p>
+<p id="original" class="mini" hidden>查看全站排名请前往 <a target="_blank" rel="noopener noreferrer" href="https://toolonline.net/shult-grid">ToolOnline 原站 ↗</a>，本地成绩不会上传。</p>
+</dialog>
+<script src="../arcade.js"></script><script src="game.js"></script>
+</body>
+</html>

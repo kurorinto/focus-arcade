@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专注训练馆 · Focus Arcade</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="site.css">
+<script defer src="arcade.js"></script>
+<script defer src="dashboard.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="./"><img src="logo.svg" alt="">专注训练馆</a>
+<nav>
+<a href="#growth"><svg viewBox="0 0 24 24"><path d="M3 4v16h18M7 14l5-5 3 3 6-7"/></svg>成长记录</a>
+<button id="manage"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg>数据管理</button>
+</nav>
+</div></header>
+<main class="wrap">
+<p hidden id="notice" role="alert"></p>
+<section class="lobby">
+<div class="heading"><h1>训练大厅</h1><div class="count" id="count"></div></div>
+<div class="games" id="games"></div>
+</section>
+<section id="growth">
+<div class="heading"><h2>成长记录</h2>
+<div class="ranges" id="ranges"><button data-d="7">近 7 天</button><button data-d="30" aria-pressed="true">近 30 天</button><button data-d="0">全部</button></div>
+</div>
+<div class="panel">
+<div class="filters">
+<select id="game" aria-label="选择游戏"></select><select id="mode" aria-label="训练模式"></select>
+<div id="metric"><button data-m="ms" aria-pressed="true">用时</button><button data-m="errors">误点</button></div>
+</div>
+<div class="stats" id="stats"></div>
+<div id="graph">
+<div id="plot"></div>
+<div id="hint" hidden></div>
+</div>
+<div class="caption"><div class="legend"><span>单局成绩</span><span>近 5 局均值</span></div><div id="trend"></div></div>
+</div>
+<div class="panel tablePanel">
+<div class="heading"><h3>训练明细</h3><span id="total"></span></div>
+<div class="overflow"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+<div class="pages" id="pages"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+</div>
+</section>
+<footer>成绩只保存在当前浏览器。换设备或清除浏览数据前，请先<a href="#backup" id="shortcut">导出备份</a>。</footer>
+</main>
+<dialog id="backup">
+<div class="heading"><h2>数据管理</h2><form method="dialog"><button aria-label="关闭" class="close">×</button></form></div>
+<p id="stored"></p>
+<p>训练成绩保存在当前浏览器，不会上传到 GitHub。导出的 JSON 文件包含所有游戏的记录。在其他设备导入后会自动合并，跳过重复项。</p>
+<div class="actions"><button id="export" class="solid">导出全部记录</button><button id="import">导入备份</button></div>
+<input type="file" id="file" accept="application/json,.json" hidden>
+<p id="status" role="status"></p>
+</dialog>
+</body></html>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 225 210">
+<circle cx="112" cy="107" r="99" fill="#d1c8fb"/>
+<g transform="rotate(-12 112 105)">
+<rect x="100" y="19" width="22" height="32" rx="5" fill="#5d45c1"/><rect x="90" y="9" width="42" height="19" rx="6" fill="#826bec" stroke="#5d45c1" stroke-width="2"/>
+<path d="M164 62l14-12" stroke="#5d45c1" stroke-width="16"/><rect x="164" y="40" width="32" height="17" rx="5" fill="#9480f2" stroke="#5d45c1" stroke-width="2" transform="rotate(47 180 48)"/>
+<circle cx="111" cy="119" r="77" fill="#523ab3"/>
+<circle cx="111" cy="112" r="77" fill="#846bf5" stroke="#5438ba" stroke-width="2"/>
+<circle cx="111" cy="112" r="62" fill="#fffaff" stroke="#664dd2" stroke-width="3"/>
+<path d="M111 58v6m0 96v6m-54-54h6m96 0h6M73 74l4 4m68 68 4 4M73 150l4-4m68-68 4-4" stroke="#b2a1fa" stroke-width="4" stroke-linecap="round"/>
+<path d="M126 76 84 117h23l-9 34 43-46h-24Z" fill="#ffc449" stroke="#ff9c30" stroke-linejoin="round" stroke-width="4"/>
+</g>
+<path d="M28 45l12 11M15 63l16 6m161 66 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="#8067f2" stroke="#8067f2" stroke-width="4" stroke-linecap="round"/>
+</svg>

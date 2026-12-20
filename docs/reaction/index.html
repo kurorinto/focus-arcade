@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>反应速度 · 专注训练馆</title>
+<link rel="icon" href="../logo.svg"><link rel="stylesheet" href="../site.css">
+<style>
+.wrap{max-width:940px}main{padding:38px 0}
+#pad{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;background:#eae5ff;color:#352b67;width:100%;height:clamp(310px,53vh,540px);border-radius:24px;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:none}
+#pad[data-state=wait]{background:#ffe1d6;color:#792710}#pad[data-state=go]{background:#187851;color:white}
+#pad strong{font-size:clamp(26px,5vw,44px);letter-spacing:.5px}#pad span{font-size:16px}
+#symbol{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#fff8;font:bold 40px Arial}#pad[data-state=go] #symbol{background:#ffffff30}
+#trials{display:grid;grid-template-columns:repeat(5,1fr);margin:20px 0;gap:10px}
+#trials div{background:white;border:1px solid var(--border);border-radius:12px;text-align:center;padding:15px 0}
+#trials span{font-size:13px;color:var(--muted)}#trials b{display:block;font-size:21px;margin:6px 0}
+#trials .active{border-color:#9985e6}#reset{border:1px solid var(--border);background:white}
+p{font-size:14px;color:var(--muted);line-height:1.9}
+@media(max-width:650px){#trials{gap:5px}#trials b{font-size:14px}#trials span{font-size:11px}#trials div{padding:8px 0}#pad span{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../"><img src="../logo.svg" alt="">专注训练馆</a><nav><a href="../">训练大厅</a><a href="../?game=reaction#growth">成长记录</a></nav></div></header>
+<main class="wrap">
+<div id="notice" role="alert" hidden></div>
+<div class="heading"><h1>反应速度</h1><button id="reset">重新开始</button></div>
+<button id="pad" aria-live="polite"><span id="symbol"></span><strong id="title"></strong><span id="sub"></span></button>
+<div id="trials"></div>
+<p>点击训练区或按空格键开始。等背景变绿并出现「现在点击」时，尽快按下。抢点会记为一次误点，本次重试。</p>
+<p>每局测 5 次，取中位数。屏幕刷新率和输入设备会影响成绩，建议在同一设备上比较。</p>
+</main>
+<script src="../arcade.js"></script><script src="game.js"></script>
+</body></html>

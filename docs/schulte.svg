@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 225 210">
+<defs>
+<g id="tile"><rect y="6" width="66" height="66" rx="13" fill="#e6ab7b" stroke="#dd9769" stroke-width="1.5"/><rect width="66" height="66" rx="13" fill="#fffaf2" stroke="#e8aa7c" stroke-width="1.5"/></g>
+</defs>
+<circle cx="112" cy="107" r="99" fill="#ffceaa"/>
+<g transform="rotate(12 112 106)" font-family="Arial,sans-serif" font-size="35" font-weight="bold" text-anchor="middle" fill="#62351e">
+<g transform="translate(42 32)"><use href="#tile"/><text x="33" y="46">3</text></g>
+<g transform="translate(116 21)"><rect y="7" width="66" height="66" rx="13" fill="#be3d17"/><rect width="66" height="66" rx="13" fill="#fb632c" stroke="#e24d16" stroke-width="1.5"/><text x="33" y="46" fill="white">1</text></g>
+<g transform="translate(42 110)"><use href="#tile"/><text x="33" y="46">2</text></g>
+<g transform="translate(116 110)"><use href="#tile"/><text x="33" y="46">4</text></g>
+</g>
+<path d="M41 24q1 13 13 14-12 1-13 14-1-13-13-14 12-1 13-14M196 146q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11" fill="#fa6d31"/>
+</svg>
