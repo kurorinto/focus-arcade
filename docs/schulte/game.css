@@ -201,3 +201,14 @@ body:not(.playing) #board path{stroke:var(--edge)}
  .soundRow{gap:6px}
  .soundRow .outlined{padding:0 9px}
 }
+.calibrations{flex-wrap:wrap;gap:3px 8px}
+.calActions{display:flex;align-items:center;gap:13px;margin-left:auto}
+.calActions .link{min-height:30px}
+#autoCalibrate{color:var(--strong);font-weight:600}
+#autoCalibrate[aria-busy]{cursor:progress}
+#sizeNote.verified,#scaleFeedback{color:var(--mark)}
+#scaleFeedback{font-size:12px;margin:3px 0 0}
+#calError{border-radius:10px;background:var(--light);padding:12px 14px;margin-bottom:14px}
+#calError strong,#zoomHint{color:var(--strong)}
+#calReason,#zoomHint{font-size:13px}
+#rulerText{white-space:nowrap}

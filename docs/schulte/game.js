@@ -78,7 +78,14 @@ function tick(ok,last=false){
  if(cfg.sound)GridSound.play(last?'finish':ok?'right':'error');
 }
 // The ruler converts physical length into CSS pixels for the current display.
-const density=()=>cfg.pxPerCm?cfg.pxPerCm*cfg.dpr/devicePixelRatio:96/2.54;
+// Hardware density is measured in panel pixels per centimetre.
+// The browser's DPR also includes desktop page zoom.
+function hasScale(){
+ if(!(cfg.pxPerCm>0&&cfg.dpr>0&&ScreenScale.normalZoom()))return false;
+ if(cfg.screenKey&&cfg.screenKey!==ScreenScale.signature())return false;
+ return !cfg.autoModel||ScreenScale.current()?.model===cfg.autoModel;
+}
+const density=()=>hasScale()?cfg.pxPerCm*cfg.dpr/devicePixelRatio:96/2.54;
 function fillRange(el){el.style.setProperty('--pct',100*(+el.value- +el.min)/(+el.max- +el.min)+'%')}
 function sizeLayout(){
  const wide=matchMedia('(orientation:landscape) and (min-width:500px) and (max-height:540px)').matches;
@@ -96,9 +103,13 @@ function sizeLayout(){
  const side=Math.round(shownCm*density()),style=document.documentElement.style;
  style.setProperty('--side',side+'px');
  style.setProperty('--frame',Math.min(innerWidth-(mobile?24:460),Math.max(mobile?0:Math.min(534,innerWidth-460),side+(mobile?32:76)))+'px');
- const label=(cfg.pxPerCm?'':'约 ')+shownCm.toFixed(1)+' 厘米';
+ const verified=hasScale();
+ const label=(verified?'':'约 ')+shownCm.toFixed(1)+' 厘米';
  $('length').textContent=$('focusSize').textContent=label;
- $('sizeNote').textContent=cfg.cm>limit?'已适应窗口宽高':cfg.pxPerCm?'已校准 · 整张方格':'整张方格 · 估算值';
+ const state=verified?(cfg.autoModel?'已自动校准':'已手动校准'):(cfg.pxPerCm?'请重新校准':'尺寸为估算值');
+ $('sizeNote').textContent=state+(cfg.cm>limit?' · 已适应窗口':'');
+ $('sizeNote').title=verified?((cfg.autoModel||'直尺校准')+' · '+side+' CSS px'):'';
+ $('sizeNote').classList.toggle('verified',verified);
  $('minus').disabled=shownCm<=+slider.min;$('plus').disabled=shownCm>=limit;
 }
 function resizeBoard(v){
@@ -124,14 +135,89 @@ window.addEventListener('pointercancel',releaseSlider);
 $('scale').oninput=e=>resizeBoard(+e.target.value);
 $('minus').onclick=()=>resizeBoard(shownCm-.5);$('plus').onclick=()=>resizeBoard(shownCm+.5);
 const ruler=$('rulerSize');
-function measure(){fillRange(ruler);$('ruler').style.width=ruler.value+'px'}
-$('calibrate').onclick=()=>{
- $('cal').showModal();ruler.max=Math.min(390,$('cal').clientWidth-52);ruler.value=5*density();measure();
+let cmOnRuler=5;
+function measure(){
+ fillRange(ruler);
+ $('ruler').style.width=ruler.value+'px';
+}
+function manual(reason=''){
+ $('calError').hidden=!reason;
+ $('calReason').textContent=reason;
+ $('cal').showModal();
+ const max=$('cal').clientWidth-52;
+ const px=density();
+ cmOnRuler=[5,3,2,1].find(cm=>cm*px<=max*.94)||1;
+ // A shorter reference line remains adjustable on narrow phones.
+ if(max<320)cmOnRuler=Math.min(3,cmOnRuler);
+ $('rulerText').textContent=$('rulerLabel').textContent=cmOnRuler+' 厘米';
+ $('ruler').style.backgroundSize=100/cmOnRuler+'% 60%';
+ ruler.min=10;ruler.max=max;ruler.value=cmOnRuler*px;
+ $('saveScale').disabled=!ScreenScale.normalZoom();
+ $('zoomHint').hidden=!$('saveScale').disabled;
+ measure();
+}
+$('calibrate').onclick=()=>manual();
+ruler.oninput=measure;
+$('shorter').onclick=()=>{ruler.stepDown();measure()};
+$('longer').onclick=()=>{ruler.stepUp();measure()};
+function applyScale(px,model=''){
+ $('scaleFeedback').hidden=true;
+ cfg.pxPerCm=px;
+ cfg.dpr=devicePixelRatio;
+ cfg.screenKey=px?ScreenScale.signature():'';
+ cfg.autoModel=model;
+ sizeLayout();
+}
+$('saveScale').onclick=()=>{
+ if(!ScreenScale.normalZoom())return;
+ applyScale(+ruler.value/cmOnRuler);persist();$('cal').close();
 };
-ruler.oninput=measure;$('shorter').onclick=()=>{ruler.stepDown();measure()};$('longer').onclick=()=>{ruler.stepUp();measure()};
-function applyScale(px){cfg.pxPerCm=px;cfg.dpr=devicePixelRatio;persist();$('cal').close();sizeLayout()}
-$('saveScale').onclick=()=>applyScale(+ruler.value/5);$('estimate').onclick=()=>applyScale(0);
-window.addEventListener('resize',sizeLayout);
+$('estimate').onclick=()=>{applyScale(0);persist();$('cal').close()};
+function refreshScale(){
+ sizeLayout();
+ if(!hasScale())$('scaleFeedback').hidden=true;
+ if($('cal').open){
+  $('saveScale').disabled=!ScreenScale.normalZoom();
+  $('zoomHint').hidden=!$('saveScale').disabled;
+ }
+}
+$('autoCalibrate').onclick=async()=>{
+ const btn=$('autoCalibrate');
+ btn.disabled=true;
+ btn.setAttribute('aria-busy','true');
+ let previous;
+ try{
+  const match=await ScreenScale.detect(refreshScale);
+  if(match.signature!==ScreenScale.signature()||!ScreenScale.normalZoom())throw Error('屏幕或缩放已变化。');
+  previous={pxPerCm:cfg.pxPerCm,dpr:cfg.dpr,autoModel:cfg.autoModel,screenKey:cfg.screenKey};
+  applyScale(match.dots/devicePixelRatio,match.model);
+  const rect=$('board').getBoundingClientRect();
+  const pxExpected=shownCm*match.dots;
+  const tolerance=Math.max(2,devicePixelRatio);
+  if(!hasScale()||![rect.width,rect.height].every(size=>Math.abs(size*devicePixelRatio-pxExpected)<=tolerance)){
+   throw Error('页面实际显示大小与计算结果不符。');
+  }
+  persist();
+  $('scaleFeedback').textContent='自动校准成功 · '+match.model+' · 每厘米 '+match.dots.toFixed(1)+' 像素';
+  $('scaleFeedback').hidden=false;
+ }catch(error){
+  if(previous){Object.assign(cfg,previous);sizeLayout()}
+  $('scaleFeedback').hidden=true;
+  if(!$('cal').open)manual(error.message||'无法读取屏幕尺寸。');
+ }finally{
+  btn.disabled=false;
+  btn.removeAttribute('aria-busy');
+ }
+};
+window.addEventListener('resize',refreshScale);
+window.addEventListener('pageshow',refreshScale);
+window.visualViewport?.addEventListener('resize',refreshScale);
+screen.addEventListener?.('change',refreshScale);
+if(cfg.autoModel&&!ScreenScale.current()&&navigator.permissions?.query){
+ navigator.permissions.query({name:'window-management'}).then(async access=>{
+  if(access.state==='granted'){await ScreenScale.detect(refreshScale);refreshScale()}
+ }).catch(()=>{});
+}
 function setFocus(on){
  if(on&&!focus)focusCm=matchMedia('(pointer: coarse)').matches?cfg.cm:shownCm;
  focus=on;document.body.classList.toggle('focus',on);
@@ -274,7 +360,7 @@ function seconds(ms){return (ms/1000).toFixed(3)}
 function finish(ms){
  playing=false;finished=true;cancelAnimationFrame(timerId);displayTime(ms);values=[];paint();controls();
  const {n,shape,order,color}=cfg;
- const result={n,shape,order,color,ms,errors,cm:shownCm,calibrated:!!cfg.pxPerCm,date:Date.now()};
+ const result={n,shape,order,color,ms,errors,cm:shownCm,calibrated:hasScale(),date:Date.now()};
  records=Arcade.all('schulte');
  const previous=records.filter(r=>same(r,result));
  const faster=previous.filter(r=>ms<r.ms).length;

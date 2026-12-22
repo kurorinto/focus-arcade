@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>舒尔特方格 · 视觉搜索训练</title>
-<link rel="icon" href="../logo.svg"><link rel="stylesheet" href="game.css?v=4">
+<link rel="icon" href="../logo.svg"><link rel="stylesheet" href="game.css?v=5">
 </head>
 <body>
 <header>
@@ -33,7 +33,10 @@
 <div><h3>数字颜色</h3><div id="color" class="options" role="group" aria-label="数字颜色"></div></div>
 <div class="size"><div class="row"><label for="scale" class="label">方格边长</label><output id="length"></output></div>
 <input type="range" id="scale" step="0.1" min="5" max="24">
-<div class="row mini"><span id="sizeNote">整张方格的宽度</span><button class="link" id="calibrate" data-icon="ruler">校准尺寸</button></div></div>
+<div class="row mini calibrations"><span id="sizeNote" role="status">尺寸为估算值</span>
+<div class="calActions"><button class="link" id="autoCalibrate" data-icon="target" title="识别当前屏幕并核对尺寸">自动校准</button>
+<button class="link" id="calibrate" data-icon="ruler">手动校准</button></div></div>
+<p id="scaleFeedback" hidden role="status"></p></div>
 <button class="primary" id="start"></button>
 </section>
 </main>
@@ -51,14 +54,17 @@
 <h3>坐多远，方格多大？</h3><p>手机上先用默认的自适应大小，数字太密时可以选 4×4 或 5×5。用直尺校准后再参考厘米数。</p>
 <p>用电脑时可以先坐在离屏幕约 <b>60 厘米</b> 的位置，方格中心略低于视线。整张方格先试 <b>12 厘米</b>，用直尺校准。这个尺寸是试用起点，尚无公认的最佳边长。</p>
 <p>让眼睛自然移动。需要转头找四角就缩小，眯眼或前倾才能看清就放大。用同样的距离、大小和输入设备比较成绩。</p>
+<h3>尺寸校准</h3><p>点击自动校准，浏览器可能会询问屏幕信息权限。识别不到型号时，请用直尺手动校准。更换屏幕后请重新核对，尤其是两块屏幕分辨率相同时。</p>
 <h3>全屏可以减少干扰</h3>
 <p>手机上点右上角退出，电脑可按 Esc。部分浏览器会保留地址栏。每看屏幕 20 分钟，看看约 6 米外的物体 20 秒。眼睛不适时停下来休息。</p>
 <p style="margin-top:14px"><a target="_blank" rel="noopener noreferrer" href="https://www.aoa.org/healthy-eyes/eye-and-vision-conditions/computer-vision-syndrome">美国视光学会的屏幕使用建议 ↗</a></p>
 </dialog>
 <dialog id="cal" aria-labelledby="calTitle">
-<div class="row"><h2 id="calTitle">校准屏幕尺寸</h2><button class="square" aria-label="关闭" data-close data-icon="x"></button></div>
-<p>把直尺贴近屏幕，拖动滑块，让下方刻度两端正好相距 <b>5 厘米</b>。换显示器或调整缩放后请重新核对。</p>
-<div class="ruler" id="ruler"></div><div class="center mini">5 厘米</div>
+<div class="row"><h2 id="calTitle">手动校准</h2><button class="square" aria-label="关闭" data-close data-icon="x"></button></div>
+<div id="calError" role="alert" hidden><strong>自动校准失败，请手动校准</strong><p id="calReason"></p></div>
+<p id="zoomHint" hidden>请先恢复双指缩放，再保存校准。</p>
+<p>用直尺对照下方刻度，拖动滑块，让两端正好相距 <b id="rulerText">5 厘米</b>。换显示器后请重新核对。</p>
+<div class="ruler" id="ruler"></div><div class="center mini" id="rulerLabel">5 厘米</div>
 <div class="row"><button class="square" id="shorter" aria-label="缩短" data-icon="minus"></button><input type="range" step="0.5" min="70" max="350" id="rulerSize" aria-label="刻度宽度"><button class="square" id="longer" aria-label="加长" data-icon="plus"></button></div>
 <div class="actions"><button id="estimate" class="outlined">恢复估算</button><button class="primary" id="saveScale">保存校准</button></div>
 </dialog>
@@ -72,6 +78,6 @@
 <div id="data"></div><p id="footnote" class="mini"></p>
 <p id="original" class="mini" hidden>查看全站排名请前往 <a target="_blank" rel="noopener noreferrer" href="https://toolonline.net/shult-grid">ToolOnline 原站 ↗</a>，本地成绩不会上传。</p>
 </dialog>
-<script src="../arcade.js"></script><script src="sound.js?v=4"></script><script src="game.js?v=4"></script>
+<script src="../arcade.js"></script><script src="sound.js?v=4"></script><script src="screen-scale.js?v=5"></script><script src="game.js?v=5"></script>
 </body>
 </html>
